@@ -24,3 +24,8 @@ else:
     print("최고 온도: 없음")
 
 print(f"기준값({THRESHOLD}도) 초과 횟수: {over_count}회")
+
+for time, temp in sorted(records, key=lambda record: record[0]):
+    bar = "■" * max(0, int(temp - 45))
+    alert = "경보" if temp > THRESHOLD else ""
+    print(" ".join(part for part in (time, f"{temp:.1f}도", bar, alert) if part))
