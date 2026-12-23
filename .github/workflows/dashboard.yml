@@ -1,0 +1,53 @@
+name: 온도 대시보드
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - dashboard.py
+      - sensor_log.csv
+      - .github/workflows/dashboard.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    name: 온도 보고서 생성
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 대시보드 실행 및 요약
+        shell: bash
+        run: |
+          python dashboard.py | tee dashboard-output.txt
+          test -s report.html
+          {
+            echo '## 우리 공장 온도 관제판'
+            echo '~~~text'
+            cat dashboard-output.txt
+            echo '~~~'
+            echo '웹 대시보드는 아래 Artifacts에서 dashboard-report를 다운로드한 뒤 report.html을 열어 확인하세요.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 보고서 다운로드 파일 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-report
+          path: |
+            report.html
+            dashboard-output.txt
+          if-no-files-found: error
+          retention-days: 14
